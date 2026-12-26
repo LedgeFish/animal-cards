@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>猜猜我是谁 · 动物卡片</title>
+<meta name="description" content="翻卡片认识动物：正面卡通，背面写真。儿童自然认知网页原型。">
+<meta name="theme-color" content="#FFF9EC">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="games.css">
+</head>
+<body>
+<!-- ===== 页面结构：背景层 / 顶栏 / 舞台（首页 + 类别页） / 小游戏中心 / 大图查看 / 提示 ===== -->
+
+<!-- 背景柔光 -->
+<div class="bg" aria-hidden="true">
+  <span class="blob b1"></span>
+  <span class="blob b2"></span>
+  <span class="blob b3"></span>
+  <span class="dots"></span>
+</div>
+
+<!-- 顶栏 -->
+<header class="topbar">
+  <a class="brand" href="#" id="brand" aria-label="回到首页">
+    <span class="paw" aria-hidden="true">🐾</span><span>猜猜我是谁</span>
+  </a>
+  <div class="tools">
+    <button class="chip chip--game" id="btnGames" type="button"><span aria-hidden="true">🎮</span> 小游戏</button>
+    <button class="chip" id="btnSound" type="button" aria-pressed="true"><span aria-hidden="true">🔊</span> 声音</button>
+    <button class="chip" id="btnParent" type="button"><span aria-hidden="true">👨‍👩‍👧</span> 家长</button>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+  <!-- 首页：按分类方式分组，向下滚动浮现 -->
+  <section class="view is-active" id="viewHome">
+    <div class="hero">
+      <h1>今天想认识谁？</h1>
+      <p>点一张卡片，翻过来看看～</p>
+    </div>
+
+    <div class="groups" id="groups"></div>
+
+    <p class="teaser">🌱 图鉴 · 户外任务 · 家长中心 —— 敬请期待</p>
+  </section>
+
+  <!-- 类别页 -->
+  <section class="view" id="viewCategory" aria-hidden="true">
+    <div class="cat-head">
+      <button class="back-btn" id="btnBack" type="button">← 回去</button>
+      <h2 id="catTitle">森林</h2>
+      <span class="count" id="catCount"></span>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="teaser">🦉 更多动物正在路上 —— 敬请期待</p>
+  </section>
+</main>
+
+<footer class="site-credit">
+  <a href="credits.html">图片来源与许可</a>
+</footer>
+
+<!-- 小游戏中心：全屏弹层，点卡片翻开进入具体游戏 -->
+<div class="games" id="games" hidden>
+  <div class="games__backdrop" id="gamesBackdrop"></div>
+  <section class="games__sheet" role="dialog" aria-modal="true" aria-labelledby="gamesTitle">
+    <div class="games__grip" aria-hidden="true"></div>
+    <header class="games__head">
+      <div>
+        <h2 class="games__title" id="gamesTitle">小游戏</h2>
+        <p class="games__sub" id="gamesSub">点一张卡，翻开就开始玩</p>
+      </div>
+      <button class="games__close" id="gamesClose" type="button" aria-label="关闭小游戏">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+             stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+    </header>
+    <div class="games__body">
+      <div class="games__grid" id="gamesGrid"></div>
+      <div class="games__stage" id="gameStage" hidden></div>
+    </div>
+  </section>
+</div>
+
+<!-- 放大查看 -->
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lightbox__close" id="lightboxClose" type="button" aria-label="关闭大图">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+         stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+      <path d="M6 6l12 12M18 6L6 18"/>
+    </svg>
+  </button>
+  <figure class="lightbox__figure">
+    <img class="lightbox__img" id="lightboxImg" alt="">
+    <figcaption class="lightbox__cap" id="lightboxCap"></figcaption>
+  </figure>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data/animals.js"></script>
+<script src="data/traits.js"></script>
+<script src="js/util.js"></script>
+<script src="js/data.js"></script>
+<script src="js/cards.js"></script>
+<script src="js/games.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
+
+

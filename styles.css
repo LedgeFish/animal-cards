@@ -1,0 +1,382 @@
+/* ============================================================
+   猜猜我是谁 · 卡片原型样式
+   结构统一：所有卡片都是 .card > .card__inner > 两个 .card__face
+   差异只靠 .card--category / .card--animal 修饰符
+   ============================================================ */
+
+:root{
+  /* 底色 */
+  --cream:#FFF9EC; --paper:#FFFFFF; --paper-warm:#FFF3D8; --line:#EADFC8;
+  /* 主色 */
+  --sun:#FFC53D; --sun-deep:#E8A33D; --grass:#4CAF50; --sky:#4FA8E8; --coral:#FF8A3D;
+  /* 文字 */
+  --ink:#2B2B2B; --ink-2:#6B6257; --ink-3:#9A9086;
+  /* 卡背 */
+  --teal:#2F6E5B; --teal-2:#24574A;
+
+  --font-display:"ZCOOL KuaiLe","KaiTi","STKaiti","Kaiti SC","Microsoft YaHei",sans-serif;
+  --font-body:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+
+  --card-w:220px; --card-h:330px;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{height:auto; overflow-x:clip}
+body{min-height:100vh}
+body{
+  margin:0; background:var(--cream); color:var(--ink);
+  font-family:var(--font-body); font-size:17px; line-height:1.75; letter-spacing:.02em;
+  overflow-x:clip; -webkit-font-smoothing:antialiased;
+}
+
+/* ---------------- 背景 ---------------- */
+.bg{position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none}
+.blob{position:absolute; width:52vmax; height:52vmax; border-radius:50%; opacity:.55; will-change:transform}
+.b1{background:radial-gradient(circle at 40% 40%,rgba(255,197,61,.55),rgba(255,197,61,0) 62%);
+    top:-22vmax; left:-16vmax; animation:float1 22s ease-in-out infinite}
+.b2{background:radial-gradient(circle at 50% 50%,rgba(76,175,80,.35),rgba(76,175,80,0) 62%);
+    bottom:-26vmax; right:-14vmax; animation:float2 26s ease-in-out infinite}
+.b3{background:radial-gradient(circle at 50% 50%,rgba(79,168,232,.32),rgba(79,168,232,0) 62%);
+    top:24vmax; right:8vmax; width:38vmax; height:38vmax; animation:float3 19s ease-in-out infinite}
+@keyframes float1{50%{transform:translate3d(6vmax,4vmax,0) scale(1.06)}}
+@keyframes float2{50%{transform:translate3d(-5vmax,-4vmax,0) scale(1.08)}}
+@keyframes float3{50%{transform:translate3d(-4vmax,5vmax,0) scale(.94)}}
+.dots{
+  position:absolute; inset:0; opacity:.5;
+  background-image:radial-gradient(rgba(43,43,43,.10) 1px,transparent 1px);
+  background-size:22px 22px;
+  mask-image:radial-gradient(ellipse at 50% 40%,#000 35%,transparent 78%);
+  -webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 35%,transparent 78%);
+}
+
+/* ---------------- 顶栏 ---------------- */
+.topbar{
+  position:fixed; left:0; right:0; top:0; z-index:65;
+  display:flex; align-items:center; justify-content:space-between;
+  gap:16px; padding:20px clamp(16px,4vw,40px); flex-wrap:wrap;
+  background:linear-gradient(var(--cream) 62%,rgba(255,249,236,.86));
+  backdrop-filter:blur(6px);
+}
+body{padding-top:var(--bar-h,68px)}
+.brand{
+  display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:var(--ink);
+  font-family:var(--font-display); font-size:24px; font-weight:700; letter-spacing:.04em;
+}
+.brand .paw{display:inline-block; font-size:26px; animation:wave 3.4s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+.tools{display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:flex-end}
+.chip{
+  display:inline-flex; align-items:center; gap:8px;
+  height:46px; padding:0 18px; border-radius:999px;
+  background:rgba(255,255,255,.86); border:2px solid var(--line); color:var(--ink-2);
+  font-family:var(--font-body); font-size:15px; font-weight:600; cursor:pointer;
+  box-shadow:0 6px 16px -12px rgba(43,43,43,.4);
+  transition:transform .18s var(--ease), border-color .18s ease, color .18s ease;
+}
+.chip:hover{transform:translateY(-2px); border-color:var(--sun); color:var(--ink)}
+.chip:active{transform:translateY(1px)}
+.chip:focus-visible{outline:3px solid var(--sky); outline-offset:3px}
+.chip[aria-pressed="false"]{opacity:.6}
+
+/* ---------------- 视图 ---------------- */
+.stage{position:relative; z-index:2; max-width:1080px; margin:0 auto; padding:8px 24px 96px}
+.view{display:none}
+.view.is-active{display:block; animation:viewIn .42s var(--ease) both}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.hero{text-align:center; margin:18px 0 34px}
+.hero h1{
+  margin:0 0 8px; font-family:var(--font-display); font-weight:700;
+  font-size:clamp(32px,5vw,44px); line-height:1.25;
+  background:linear-gradient(100deg,var(--ink) 20%,var(--sun-deep) 50%,var(--ink) 80%);
+  background-size:220% 100%; -webkit-background-clip:text; background-clip:text; color:transparent;
+  animation:sheen 7s linear infinite;
+}
+@keyframes sheen{to{background-position:-220% 0}}
+.hero p{margin:0; color:var(--ink-2); font-size:17px}
+.teaser{text-align:center; color:var(--ink-3); font-size:14px; letter-spacing:.06em; margin:26px 0 0}
+
+/* ---------------- 牌堆 / 网格 ---------------- */
+.deck{display:flex; justify-content:center; align-items:flex-end; flex-wrap:wrap; gap:0; padding:24px 0 12px}
+.deck .card{margin-left:-14px}
+.deck .card:first-child{margin-left:0}
+.grid{display:grid; gap:28px; justify-content:center; grid-template-columns:repeat(3,var(--card-w))}
+
+/* ---------------- 卡片：统一结构 ---------------- */
+.card{
+  --tilt:0deg;
+  position:relative; width:var(--card-w); height:var(--card-h);
+  margin:0; padding:0; border:0; background:none; cursor:pointer;
+  perspective:1200px; -webkit-tap-highlight-color:transparent;
+  rotate:var(--tilt);
+  animation:pop .46s var(--ease) both; animation-delay:var(--d,0ms);
+  transition:transform .3s var(--ease);
+  user-select:none; -webkit-user-select:none; touch-action:manipulation;
+}
+@keyframes pop{
+  from{opacity:0; transform:translateY(22px) scale(.96)}
+  to{opacity:1; transform:none}
+}
+.card:hover{transform:translateY(-8px)}
+.card:focus-visible{outline:none}
+.card:focus-visible .card__inner{box-shadow:0 0 0 4px var(--sky),0 28px 60px -24px rgba(43,43,43,.45)}
+.card.is-zoomed{transform:scale(1.32); z-index:30}
+
+.card__inner{
+  position:relative; width:100%; height:100%;
+  transform-style:preserve-3d; will-change:transform;
+  transition:transform .6s var(--ease), box-shadow .28s ease;
+  border-radius:26px;
+  box-shadow:0 2px 0 rgba(234,223,200,.9), 0 18px 32px -18px rgba(43,43,43,.35);
+}
+.card.is-flipped .card__inner{transform:rotateY(180deg)}
+.card.is-flipped .card__inner{box-shadow:0 2px 0 rgba(234,223,200,.9), 0 28px 60px -24px rgba(43,43,43,.45)}
+
+.card__face{
+  position:absolute; inset:0; border-radius:26px; overflow:hidden;
+  backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  border:3px solid var(--paper-warm); background:var(--paper);
+}
+.card__face--back{transform:rotateY(180deg); border-color:var(--teal-2)}
+
+/* 正面 */
+.card__emoji{font-size:96px; line-height:1; filter:drop-shadow(0 8px 10px rgba(43,43,43,.16))}
+.card__name{
+  margin-top:14px; font-family:var(--font-display); font-size:30px; font-weight:700; letter-spacing:.06em;
+}
+.card__hint{position:absolute; bottom:14px; font-size:13px; color:var(--ink-3); letter-spacing:.08em}
+
+/* 背面 · 未知（类别卡 / 惊喜卡） */
+.card--category .card__face--back{
+  background:linear-gradient(160deg,var(--teal),var(--teal-2));
+  justify-content:center; gap:12px; padding:20px 16px;
+}
+.card__qmark{font-family:var(--font-display); font-size:96px; line-height:1; color:rgba(255,255,255,.9)}
+.card__label{margin-top:12px; color:rgba(255,255,255,.85); font-size:15px; letter-spacing:.12em}
+.card__bar{
+  position:static; width:72%; max-width:180px; height:8px; margin-top:4px;
+  border-radius:999px; background:rgba(255,255,255,.22); overflow:hidden;
+}
+.card__bar i{display:block; width:0; height:100%; border-radius:999px;
+  background:linear-gradient(90deg,var(--sun),#FFE39A); transition:width .85s linear}
+
+/* 背面 · 写真（动物卡） */
+.card__photo{
+  position:absolute; inset:8px; border-radius:18px; overflow:hidden;
+  background:
+    radial-gradient(80% 70% at 30% 20%,rgba(255,255,255,.55),transparent 60%),
+    linear-gradient(150deg,#FFF6E2,#FFE9BC 55%,#FFD98E);
+  display:flex; align-items:center; justify-content:center;
+}
+.card__photo::after{
+  content:""; position:absolute; left:0; right:0; bottom:0; height:96px;
+  background:linear-gradient(to top,rgba(30,24,18,.55),rgba(30,24,18,0));
+  transition:opacity .25s ease;
+}
+.card__big{font-size:104px; line-height:1}
+.card__tag{
+  position:absolute; top:10px; left:10px; z-index:2;
+  background:rgba(43,43,43,.55); color:#fff; font-size:12px;
+  padding:4px 10px; border-radius:999px; letter-spacing:.06em; white-space:nowrap;
+}
+.card__caption{
+  position:absolute; left:14px; right:14px; bottom:14px; z-index:2;
+  text-align:center; padding:0 6px; font-family:var(--font-display); font-size:22px;
+  color:#FFF9EC; text-shadow:0 2px 8px rgba(0,0,0,.45);
+  transition:opacity .2s ease;
+}
+.card__icon{
+  position:absolute; z-index:4; width:44px; height:44px; border-radius:50%;
+  border:2px solid var(--line); background:rgba(255,255,255,.94); color:var(--ink);
+  font-size:18px; cursor:pointer; display:grid; place-items:center;
+  transition:transform .16s var(--ease), border-color .16s ease, background .16s ease;
+}
+.card__icon:hover{transform:scale(1.08); border-color:var(--sun)}
+.card__icon:focus-visible{outline:3px solid var(--sky); outline-offset:2px}
+.card__icon--play{top:10px; right:10px}
+.card__icon--play.is-speaking{background:var(--sun); border-color:var(--sun-deep); animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+
+/* 一句话简介：只在卡片底部弹出，不挡主体 */
+.card__info{
+  position:absolute; left:8px; right:8px; bottom:8px; z-index:5;
+  margin:0; padding:9px 12px; border-radius:14px;
+  background:rgba(255,255,255,.97); border:1px solid var(--line);
+  font-family:var(--font-body); font-size:13px; line-height:1.5; color:var(--ink-2);
+  box-shadow:0 10px 22px -16px rgba(43,43,43,.6);
+  opacity:0; transform:translateY(10px); pointer-events:none;
+  transition:opacity .22s ease, transform .22s var(--ease);
+}
+.card:hover .card__info,
+.card.is-open .card__info{opacity:1; transform:none; transition-delay:.12s}
+.card:hover .card__caption,
+.card.is-open .card__caption{opacity:0}
+.card:hover .card__photo::after,
+.card.is-open .card__photo::after{opacity:0}
+
+/* ---------------- 类别页 ---------------- */
+.cat-head{display:flex; align-items:center; gap:16px; margin:10px 0 28px; flex-wrap:wrap}
+.back-btn{
+  height:46px; padding:0 18px; border-radius:999px; border:2px solid var(--line);
+  background:var(--paper); font-family:var(--font-body); font-size:15px; font-weight:600;
+  color:var(--ink-2); cursor:pointer; transition:transform .18s var(--ease),border-color .18s ease;
+}
+.back-btn:hover{transform:translateX(-3px); border-color:var(--sun); color:var(--ink)}
+.back-btn:focus-visible{outline:3px solid var(--sky); outline-offset:3px}
+.cat-head h2{margin:0; font-family:var(--font-display); font-size:clamp(26px,4vw,36px); font-weight:700}
+.cat-head .count{margin-left:auto; color:var(--ink-3); font-size:14px; letter-spacing:.08em}
+
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}
+                 40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+/* 星星 */
+.spark{position:fixed; z-index:90; font-size:20px; pointer-events:none;
+  animation:sparkOut .8s ease-out forwards}
+@keyframes sparkOut{
+  from{opacity:1; transform:translate(-50%,-50%) scale(.6) rotate(0)}
+  to{opacity:0; transform:translate(calc(-50% + var(--tx)),calc(-50% + var(--ty))) scale(1.2) rotate(120deg)}
+}
+
+/* ---------------- toast ---------------- */
+.toast{
+  position:fixed; left:50%; bottom:32px; z-index:80;
+  transform:translate(-50%,24px); opacity:0; pointer-events:none;
+  background:var(--ink); color:#FFF9EC; padding:12px 22px; border-radius:999px;
+  font-size:15px; letter-spacing:.04em; transition:transform .3s var(--ease), opacity .3s ease;
+  box-shadow:0 14px 30px -14px rgba(43,43,43,.7);
+}
+.toast.is-show{transform:translate(-50%,0); opacity:1}
+
+/* ---------------- 响应式 ---------------- */
+@media (max-width:960px){
+  :root{--card-w:186px; --card-h:279px}
+  .grid{grid-template-columns:repeat(2,var(--card-w)); gap:22px}
+  .card__emoji{font-size:80px}
+  .deck .card:nth-child(3){margin-left:0}
+}
+@media (max-width:600px){
+  :root{--card-w:150px; --card-h:225px}
+  .topbar{gap:10px; padding:12px 14px}
+  .brand{font-size:20px}
+  .brand span{display:none}
+  .chip{height:40px; padding:0 12px; font-size:13px}
+  #btnParent{display:none}
+  .grid{grid-template-columns:repeat(2,var(--card-w)); gap:16px}
+  .deck{gap:14px; width:100%; max-width:100%; padding:14px 0 6px}
+  .deck .card{margin-left:0}
+  .hero{margin:8px 0 18px}
+  .card__emoji{font-size:64px}
+  .card__name{font-size:22px}
+  .card__hint{font-size:11px}
+  .card__caption{font-size:18px}
+  .card__tag{display:none}
+  .card__big{font-size:78px}
+  .card__info{font-size:12px; padding:8px 10px}
+}
+
+/* ---------------- 无障碍 ---------------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms !important; animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;
+  }
+}
+@media (max-width:600px){
+  .card__qmark{font-size:64px}
+  .card--category .card__face--back{gap:8px; padding:16px 12px}
+}
+
+/* ---------- 首页分组：向下滚动浮现 ---------- */
+.groups{display:block}
+.group{
+  opacity:0; transform:translateY(38px);
+  transition:opacity .62s var(--ease), transform .62s var(--ease);
+  margin-bottom:8px;
+}
+.group.is-in{opacity:1; transform:none}
+.group + .group{padding-top:26px}
+.group__head{text-align:center; margin:78px 0 6px}
+.group__eyebrow{
+  display:inline-block; font-size:12px; letter-spacing:.22em; color:var(--ink-3);
+  text-transform:uppercase;
+}
+.group__title{
+  margin:8px 0 0; font-family:var(--font-display); font-weight:700;
+  font-size:clamp(24px,3.4vw,30px); letter-spacing:.04em;
+}
+.group__hint{margin:6px 0 0; font-size:15px; color:var(--ink-2)}
+.group .deck{padding:18px 0 10px; min-height:330px}
+.groups + .teaser{margin-top:56px}
+
+/* ---------- 卡背真实写真 ---------- */
+.card__img{
+  position:absolute; inset:0; width:100%; height:100%;
+  object-fit:cover; object-position:center; display:block;
+}
+
+/* ---------- 放大镜按钮（卡背左上） ---------- */
+.card__icon--zoom{top:10px; left:10px}
+.card__icon--zoom svg{display:block}
+
+/* ---------- 大图查看 ---------- */
+.lightbox{
+  position:fixed; inset:0; z-index:95; display:grid; place-items:center; padding:32px;
+  background:rgba(26,20,15,.88); opacity:0; transition:opacity .25s ease;
+}
+.lightbox[hidden]{display:none}
+.lightbox.is-open{opacity:1}
+.lightbox__figure{margin:0; display:flex; flex-direction:column; align-items:center; gap:14px}
+.lightbox__img{
+  max-width:min(92vw,680px); max-height:78vh; border-radius:20px;
+  box-shadow:0 30px 70px -30px rgba(0,0,0,.8);
+  transform:scale(.94); transition:transform .3s var(--ease);
+  background:#FFF9EC;
+}
+.lightbox.is-open .lightbox__img{transform:scale(1)}
+.lightbox__cap{
+  color:#FFF9EC; font-family:var(--font-display); font-size:20px; letter-spacing:.08em;
+}
+.lightbox__close{
+  position:absolute; top:22px; right:22px; width:52px; height:52px; border-radius:50%;
+  border:2px solid rgba(255,255,255,.35); background:rgba(255,255,255,.12); color:#FFF9EC;
+  cursor:pointer; display:grid; place-items:center;
+  transition:transform .18s var(--ease), background .18s ease;
+}
+.lightbox__close:hover{transform:rotate(90deg); background:rgba(255,255,255,.22)}
+.lightbox__close:focus-visible{outline:3px solid var(--sky); outline-offset:3px}
+@media (max-width:600px){
+  .lightbox{padding:18px}
+  .lightbox__close{top:12px; right:12px; width:44px; height:44px}
+  .lightbox__img{max-height:72vh; border-radius:14px}
+}
+
+/* ---------- 正面图标模式（分类可切换 art: 'icon'） ----------
+   底色来自数据里的 tone: [from, to]，图标一律白色单色，
+   所以同一个物种在不同分类里外观由「分类底色」决定，不写死颜色。 */
+.card__glyph{
+  width:104px; height:104px; object-fit:contain;
+  margin-bottom:6px; user-select:none; pointer-events:none;
+}
+/* 没有专属图标的物种：把 emoji 渲染成白色剪影，保持同一套视觉 */
+.card__glyph--emoji{
+  display:grid; place-items:center;
+  font-size:88px; line-height:1; width:104px; height:104px;
+  filter:brightness(0) invert(1) contrast(1.05);
+}
+.card--art-icon .card__face--front{
+  background:linear-gradient(160deg,
+    var(--tone-from, #1E6F8C),
+    var(--tone-to, #2E93AC));
+  border-color:rgba(255,255,255,.25);
+}
+.card--art-icon .card__name{color:#FFFFFF}
+.card--art-icon .card__hint{color:rgba(255,255,255,.72)}
+.card--art-icon:hover .card__face--front{border-color:rgba(255,255,255,.55)}
+@media (max-width:600px){ .card__glyph{width:78px; height:78px} }
+
+/* ---------------- 页脚版权链接 ---------------- */
+.site-credit{position:relative; z-index:2; text-align:center; padding:0 20px 30px; font-size:13px; letter-spacing:.04em}
+.site-credit a{color:var(--ink-3); text-decoration:underline; text-underline-offset:3px}
+.site-credit a:hover{color:var(--ink)}
+

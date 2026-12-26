@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="猜猜我是谁">
+  <rect width="64" height="64" rx="16" fill="#2F6E5B"/>
+  <g fill="#FFF9EC">
+    <ellipse cx="32" cy="42" rx="15" ry="12"/>
+    <circle cx="14" cy="27" r="6"/>
+    <circle cx="26" cy="18" r="6"/>
+    <circle cx="39" cy="18" r="6"/>
+    <circle cx="50" cy="27" r="6"/>
+  </g>
+</svg>
